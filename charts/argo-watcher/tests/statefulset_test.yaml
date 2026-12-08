@@ -960,3 +960,27 @@ tests:
           content:
             name: METRICS_PORT
             value: "9200"
+
+  - it: should reject a metrics port of 0
+    set:
+      service:
+        metricsContainerPort: 0
+    asserts:
+      - failedTemplate:
+          errorPattern: service/metricsContainerPort
+
+  - it: should reject a metrics port above 65535
+    set:
+      service:
+        metricsContainerPort: 65536
+    asserts:
+      - failedTemplate:
+          errorPattern: service/metricsContainerPort
+
+  - it: should reject a non-integer metrics port
+    set:
+      service:
+        metricsContainerPort: "9101"
+    asserts:
+      - failedTemplate:
+          errorPattern: service/metricsContainerPort
