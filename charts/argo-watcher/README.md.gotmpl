@@ -185,6 +185,18 @@ Recurring maintenance windows are set with `scheduledLockdown` and need no
 authentication. Locking deployments manually from the Web UI does require OIDC:
 without an auth backend the server never registers the lock endpoints.
 
+## Metrics
+
+The server serves Prometheus metrics on `/metrics` on its own port,
+`service.metricsContainerPort` (default `9101`, passed as `METRICS_PORT`).
+The Service does not publish this port, so an Ingress cannot route to it.
+Set `podMonitor.enabled: true` to scrape it from the pod.
+`networkPolicies.additionalRules` opens both the API port and the metrics port
+to the peers it lists.
+
+An image that predates `METRICS_PORT` serves `/metrics` on the API port
+instead. With such an `image.tag`, the PodMonitor finds nothing on `9101`.
+
 ## MCP server
 
 Setting `mcp.enabled: true` deploys [argo-watcher-mcp](https://github.com/shini4i/argo-watcher-mcp),
@@ -282,7 +294,7 @@ at `/`, so it cannot share a host with another backend without a path prefix,
 and its streamable transport holds a long-lived server-sent-events stream open,
 which a proxy that buffers responses or applies a short read timeout will break.
 
-### Metrics
+### MCP metrics
 
 The MCP server serves Prometheus metrics on `/metrics` on the same port as the
 MCP endpoint itself. Set `mcp.podMonitor.enabled: true` to scrape it.
@@ -290,8 +302,7 @@ OpenTelemetry export is configured through `mcp.extraEnvs` using the upstream
 `OTEL_*` variables.
 
 Because the two share a port, a NetworkPolicy rule that lets a monitoring
-namespace scrape `/metrics` also lets it call every MCP tool. The argo-watcher
-PodMonitor has the same property.
+namespace scrape `/metrics` also lets it call every MCP tool.
 
 {{ template "chart.valuesSection" . }}
 

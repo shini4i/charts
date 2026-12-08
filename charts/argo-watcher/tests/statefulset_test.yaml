@@ -929,3 +929,58 @@ tests:
           content:
             name: PGSSLROOTCERT
             value: /etc/postgres-ca/ca.crt
+
+  - it: should expose the metrics port apart from the API port
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].ports
+          content:
+            name: metrics
+            containerPort: 9101
+            protocol: TCP
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: METRICS_PORT
+            value: "9101"
+
+  - it: should render a custom metrics port into the container and METRICS_PORT
+    set:
+      service:
+        metricsContainerPort: 9200
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].ports
+          content:
+            name: metrics
+            containerPort: 9200
+            protocol: TCP
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: METRICS_PORT
+            value: "9200"
+
+  - it: should reject a metrics port of 0
+    set:
+      service:
+        metricsContainerPort: 0
+    asserts:
+      - failedTemplate:
+          errorPattern: service/metricsContainerPort
+
+  - it: should reject a metrics port above 65535
+    set:
+      service:
+        metricsContainerPort: 65536
+    asserts:
+      - failedTemplate:
+          errorPattern: service/metricsContainerPort
+
+  - it: should reject a non-integer metrics port
+    set:
+      service:
+        metricsContainerPort: "9101"
+    asserts:
+      - failedTemplate:
+          errorPattern: service/metricsContainerPort

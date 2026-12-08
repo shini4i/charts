@@ -78,3 +78,15 @@ tests:
       - equal:
           path: spec.selector["app.kubernetes.io/name"]
           value: argo-watcher
+
+  - it: should not publish the metrics port
+    set:
+      service:
+        metricsContainerPort: 9200
+    asserts:
+      - lengthEqual:
+          path: spec.ports
+          count: 1
+      - equal:
+          path: spec.ports[0].name
+          value: http

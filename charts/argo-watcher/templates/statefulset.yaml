@@ -58,7 +58,12 @@ spec:
             - name: http
               containerPort: {{ .Values.service.containerPort }}
               protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.service.metricsContainerPort }}
+              protocol: TCP
           env:
+            - name: METRICS_PORT
+              value: {{ .Values.service.metricsContainerPort | quote }}
             - name: ARGO_URL
               value: {{ .Values.argo.url }}
             - name: DEPLOYMENT_TIMEOUT

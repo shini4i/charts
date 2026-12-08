@@ -213,6 +213,8 @@ service:
   type: ClusterIP
   port: 80
   containerPort: 8080
+  # -- Pod port serving /metrics (METRICS_PORT). Kept off the Service so an ingress cannot reach it.
+  metricsContainerPort: 9101
 
 ingress:
   enabled: false
@@ -233,7 +235,8 @@ ingress:
 networkPolicies:
   # -- If network policies should be created
   enabled: false
-  # -- additional ingress rules to add to the network policy (access will be granted to .Values.service.containerPort)
+  # -- additional ingress rules to add to the network policy
+  # (grants access to service.containerPort and service.metricsContainerPort)
   additionalRules: []
   # - namespaceSelector:
   #     matchLabels:

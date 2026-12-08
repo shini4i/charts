@@ -13,7 +13,7 @@ spec:
     matchLabels:
       {{- include "argo-watcher.selectorLabels" . | nindent 6 }}
   podMetricsEndpoints:
-    - port: http
+    - port: metrics
       path: /metrics
       {{- with .Values.podMonitor.interval }}
       interval: {{ . }}
