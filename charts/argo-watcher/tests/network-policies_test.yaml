@@ -88,3 +88,25 @@ tests:
               ports:
                 - protocol: TCP
                   port: 8080
+                - protocol: TCP
+                  port: 9101
+
+  - it: should open a custom metrics port to additional rules
+    set:
+      service:
+        metricsContainerPort: 9200
+      networkPolicies:
+        enabled: true
+        additionalRules:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: monitoring
+    asserts:
+      - documentIndex: 2
+        equal:
+          path: spec.ingress[0].ports
+          value:
+            - protocol: TCP
+              port: 8080
+            - protocol: TCP
+              port: 9200
